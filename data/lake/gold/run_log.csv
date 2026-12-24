@@ -751,3 +751,9 @@ run_at,mode,pass,step,inserted,revised,unchanged,ok,note
 2026-12-24T15:03:37+00:00,daily,2,price_daily,0,0,0,True,
 2026-12-24T15:03:37+00:00,daily,2,ticker,0,0,0,False,period heading not found - layout changed
 2026-12-24T15:03:37+00:00,daily,2,bepi_p0,0,0,0,True,
+2026-12-24T17:23:32+00:00,daily,1,price_daily,0,0,0,True,
+2026-12-24T17:23:32+00:00,daily,1,ticker,0,0,0,False,period heading not found - layout changed
+2026-12-24T17:23:32+00:00,daily,1,bepi_p0,0,0,0,True,
+2026-12-24T17:25:09+00:00,daily,2,price_daily,0,0,0,True,
+2026-12-24T17:25:09+00:00,daily,2,ticker,0,0,0,False,period heading not found - layout changed
+2026-12-24T17:25:09+00:00,daily,2,bepi_p0,0,0,0,True,
