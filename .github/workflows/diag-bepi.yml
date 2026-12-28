@@ -7,20 +7,9 @@ jobs:
   diag:
     runs-on: ubuntu-latest
     steps:
-      - name: Dump both BEPI pages in full
-        run: |
-          pip -q install requests beautifulsoup4
-          python - <<'PY'
-          import requests, base64, gzip
-          from bs4 import BeautifulSoup
-          urls = {"cpo2026": "https://bepi.mpob.gov.my/admin2/price_local_daily_view_cpo_msia.php?more=Y&jenis=1Y&tahun=2026",
-                  "ticker": "https://bepi.mpob.gov.my/ticker/infoticker.php"}
-          for name, url in urls.items():
-              r = requests.get(url, timeout=30)
-              s = BeautifulSoup(r.text, "html.parser")
-              print(f"### {name}: find(tbody)={s.find('tbody') is not None} tables={len(s.find_all('table'))} trs={len(s.find_all('tr'))}")
-              b = base64.b64encode(gzip.compress(r.content)).decode()
-              print(f"BEGIN-B64 {name}")
-              for i in range(0, len(b), 3000): print(b[i:i+3000])
-              print(f"END-B64 {name}")
-          PY
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12", cache: pip }
+      - run: pip install -r requirements-dev.txt
+      - name: Daily refresh, no commit (check only)
+        run: python refresh.py daily --recheck-wait 5
