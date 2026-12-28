@@ -44,7 +44,7 @@ def parse_html(html: str, year: int) -> pd.DataFrame:
     soup = BeautifulSoup(html, "html.parser")
     tbody = soup.find("tbody")
     if tbody is None:
-        raise ValueError("no <tbody> - layout changed")
+        raise ValueError(f"no <tbody> - layout changed {common.page_hint(html)}")
     rows = tbody.find_all("tr")
 
     months: list[str] = []
