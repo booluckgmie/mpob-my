@@ -42,7 +42,7 @@ def parse(html: str) -> tuple[str, list[dict]]:
     text = soup.get_text(" ", strip=True)
     m = re.search(r"Performance\s+([A-Za-z]+)\s+(\d{4})", text)
     if not m:
-        raise ValueError("period heading not found - layout changed")
+        raise ValueError(f"period heading not found - layout changed {common.page_hint(html)}")
     month = list(calendar.month_name).index(m.group(1).title())
     period = f"{m.group(2)}-{month:02d}"
 

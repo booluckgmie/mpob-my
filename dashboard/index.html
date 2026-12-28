@@ -2,7 +2,9 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0d4f33" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0b2c1d" media="(prefers-color-scheme: dark)">
 <title>Malaysia Palm Oil Dashboard</title>
 <meta name="description" content="Malaysian palm oil production, stocks, exports, prices and regions from MPOB and DOSM data, in plain language.">
 <style>
@@ -10,125 +12,270 @@
     --bg:#f4f7f1; --card:#ffffff; --ink:#15241a; --mute:#5b6b5f; --line:#dce5d8; --soft:#eef4ea;
     --accent:#1f7a4d; --accent-ink:#ffffff; --up:#1b8a6b; --down:#d4690f; --info:#2f6fd0; --amber:#e3a008;
     --hero1:#0d4f33; --hero2:#1f7a4d; --hero3:#7cc15b; --shadow:0 1px 2px rgba(20,40,25,.06),0 6px 18px rgba(20,40,25,.06);
+    --water1:#ffd166; --water2:#f0a30a; --nav-h:56px;
   }
   @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
     --bg:#0f1611; --card:#18221b; --ink:#e7efe6; --mute:#9db0a0; --line:#2a382d; --soft:#1e2b22;
     --accent:#5fbf86; --accent-ink:#0b1a11; --up:#4fd1a5; --down:#ff9a4a; --info:#7aa7ff; --amber:#f0b840;
     --hero1:#0b2c1d; --hero2:#14573a; --hero3:#3f8a4b; --shadow:0 1px 2px rgba(0,0,0,.4),0 8px 22px rgba(0,0,0,.28);
   } }
-  * { box-sizing:border-box } html { scroll-behavior:smooth }
-  body { margin:0; background:var(--bg); color:var(--ink); font:15px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif; }
+  :root[data-theme="dark"] {
+    --bg:#0f1611; --card:#18221b; --ink:#e7efe6; --mute:#9db0a0; --line:#2a382d; --soft:#1e2b22;
+    --accent:#5fbf86; --accent-ink:#0b1a11; --up:#4fd1a5; --down:#ff9a4a; --info:#7aa7ff; --amber:#f0b840;
+    --hero1:#0b2c1d; --hero2:#14573a; --hero3:#3f8a4b; --shadow:0 1px 2px rgba(0,0,0,.4),0 8px 22px rgba(0,0,0,.28);
+  }
+  * { box-sizing:border-box } html { scroll-behavior:smooth; -webkit-text-size-adjust:100%; scroll-padding-top:70px }
+  body { margin:0; min-height:100vh; min-height:100dvh; background:var(--bg); color:var(--ink); font:15px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif; overflow-x:hidden; -webkit-tap-highlight-color:transparent }
   a { color:var(--info) } h1,h2,h3 { line-height:1.2; margin:0 }
-  button { font:inherit; color:inherit; cursor:pointer }
+  button { font:inherit; color:inherit; cursor:pointer; touch-action:manipulation }
   :focus-visible { outline:3px solid var(--info); outline-offset:2px; border-radius:6px }
-  .wrap { max-width:1120px; margin:0 auto; padding:0 16px }
+  .wrap { width:100%; max-width:1200px; margin:0 auto; padding:0 max(16px,env(safe-area-inset-left)) 0 max(16px,env(safe-area-inset-right)) }
+
+  /* scroll progress */
+  #prog { position:fixed; top:0; left:0; height:3px; width:100%; z-index:60; background:linear-gradient(90deg,var(--amber),var(--hero3)); transform-origin:0 50%; transform:scaleX(0) }
 
   /* hero */
-  .hero { background:linear-gradient(120deg,var(--hero1),var(--hero2) 60%,var(--hero3)); color:#fff; position:relative; overflow:hidden }
+  .hero { background:linear-gradient(120deg,var(--hero1),var(--hero2) 55%,var(--hero3),var(--hero2)); background-size:220% 100%; animation:flow 18s ease-in-out infinite alternate; color:#fff; position:relative; overflow:hidden }
+  @keyframes flow { to { background-position:100% 0 } }
   .hero::after { content:""; position:absolute; right:-60px; top:-60px; width:300px; height:300px; border-radius:50%;
-                 background:radial-gradient(circle,rgba(255,255,255,.18),transparent 65%); animation:drift 14s ease-in-out infinite alternate }
+                 background:radial-gradient(circle,rgba(255,255,255,.2),transparent 65%); animation:drift 14s ease-in-out infinite alternate }
   @keyframes drift { to { transform:translate(-40px,30px) scale(1.15) } }
-  .hero .wrap { padding-top:26px; padding-bottom:22px; position:relative; z-index:1 }
-  .hero h1 { font-size:clamp(22px,4vw,32px); letter-spacing:-.01em }
-  .hero p { margin:6px 0 14px; max-width:60ch; opacity:.92 }
+  .leaf { position:absolute; z-index:0; pointer-events:none; opacity:.16; animation:sway 7s ease-in-out infinite alternate; transform-origin:50% 100% }
+  @keyframes sway { from { transform:rotate(-9deg) translateY(0) } to { transform:rotate(9deg) translateY(-8px) } }
+  .hero .wrap { padding-top:max(22px,env(safe-area-inset-top)); padding-bottom:20px; position:relative; z-index:1 }
+  .hero-grid { display:grid; grid-template-columns:1fr auto; gap:6px 18px; align-items:center }
+  .hero h1 { font-size:clamp(22px,5vw,34px); letter-spacing:-.015em }
+  .hero h1 .logo { display:inline-block; cursor:pointer; user-select:none; transition:transform .3s cubic-bezier(.3,1.6,.5,1) }
+  .hero h1 .logo:active { transform:scale(1.35) rotate(-14deg) }
+  .hl { background:linear-gradient(90deg,#ffe29a,#c8f7a8,#ffe29a); background-size:200% 100%; -webkit-background-clip:text; background-clip:text; color:transparent; animation:shine 5s linear infinite }
+  @keyframes shine { to { background-position:-200% 0 } }
+  .hero p { margin:6px 0 0; max-width:58ch; opacity:.93 }
+  .hero .chips { grid-column:1/-1; margin-top:12px }
   .chips { display:flex; flex-wrap:wrap; gap:8px; align-items:center }
   .chip { display:inline-flex; align-items:center; gap:6px; background:rgba(255,255,255,.16); border:1px solid rgba(255,255,255,.28);
-          color:#fff; padding:4px 11px; border-radius:99px; font-size:13px; backdrop-filter:blur(4px) }
+          color:#fff; padding:5px 12px; border-radius:99px; font-size:13px; backdrop-filter:blur(4px) }
+  .chip[hidden] { display:none } .brk { display:none }
   .dot { width:9px; height:9px; border-radius:50%; background:#8fe3a6; box-shadow:0 0 0 0 rgba(143,227,166,.7); animation:pulse 2.2s infinite }
   .dot.warn { background:#ffd166 } .dot.bad { background:#ff8a65 }
   @keyframes pulse { 70% { box-shadow:0 0 0 8px rgba(143,227,166,0) } 100% { box-shadow:0 0 0 0 rgba(143,227,166,0) } }
-  .toggle { margin-left:auto; background:#fff; color:#0d4f33; border:0; font-weight:600; padding:6px 14px; border-radius:99px }
-  .toggle[aria-pressed="true"] { background:var(--amber); color:#2a1d00 }
+  .hbtn { background:#fff; color:#0d4f33; border:0; font-weight:650; padding:7px 14px; min-height:36px; border-radius:99px; transition:transform .15s,box-shadow .15s }
+  .hbtn:hover { transform:translateY(-2px); box-shadow:0 6px 14px rgba(0,0,0,.25) } .hbtn:active { transform:scale(.96) }
+  .hbtn[aria-pressed="true"] { background:var(--amber); color:#2a1d00 }
+  .hbtn.sq { width:36px; padding:0; font-size:16px }
+  .push { margin-left:auto }
+
+  /* tank gauge */
+  .tank { width:clamp(86px,17vw,140px); text-align:center; font-size:12px; line-height:1.25 }
+  .tank svg { width:100%; height:auto; display:block; filter:drop-shadow(0 6px 10px rgba(0,0,0,.25)) }
+  .tank .num { font-size:clamp(16px,3.4vw,22px); font-weight:800; display:block; letter-spacing:-.01em }
+  .tank small { opacity:.85; display:block }
+  #water { transform:translateY(var(--wy,120px)); transition:transform 1.8s cubic-bezier(.2,.8,.2,1) }
+  #water .w1,#water .w2 { animation:slosh 4.5s linear infinite } #water .w2 { animation-duration:7s; animation-direction:reverse; opacity:.55 }
+  @keyframes slosh { to { transform:translateX(-100px) } }
+  .bubble { animation:rise2 3.2s ease-in infinite; opacity:0 } .bubble:nth-child(2) { animation-delay:1.1s } .bubble:nth-child(3) { animation-delay:2.1s }
+  @keyframes rise2 { 10% { opacity:.8 } 100% { transform:translateY(-70px); opacity:0 } }
+
+  /* ticker */
+  .ticker { background:var(--card); border-bottom:1px solid var(--line); overflow:hidden; white-space:nowrap; font-size:13px; position:relative }
+  .ticker[hidden] { display:none }
+  .ticker .track { display:inline-flex; gap:34px; padding:8px 0; animation:tick 46s linear infinite; will-change:transform }
+  .ticker:hover .track { animation-play-state:paused }
+  .ticker span.it { display:inline-flex; gap:7px; align-items:baseline } .ticker b { font-variant-numeric:tabular-nums }
+  @keyframes tick { to { transform:translateX(-50%) } }
 
   /* nav */
-  nav.tabs { position:sticky; top:0; z-index:20; background:color-mix(in srgb,var(--bg) 88%,transparent); backdrop-filter:blur(10px); border-bottom:1px solid var(--line) }
-  nav.tabs .wrap { display:flex; gap:4px; overflow-x:auto; scrollbar-width:none; padding-top:8px; padding-bottom:8px }
-  nav.tabs button { background:none; border:0; padding:8px 14px; border-radius:99px; white-space:nowrap; color:var(--mute); font-weight:600; transition:all .18s }
-  nav.tabs button:hover { background:var(--soft); color:var(--ink) }
-  nav.tabs button[aria-selected="true"] { background:var(--accent); color:var(--accent-ink) }
+  nav.tabs { position:sticky; top:0; z-index:40; background:color-mix(in srgb,var(--bg) 88%,transparent); backdrop-filter:blur(12px); border-bottom:1px solid var(--line) }
+  nav.tabs .wrap { display:flex; gap:4px; overflow-x:auto; scrollbar-width:none; padding-top:8px; padding-bottom:8px; position:relative }
+  nav.tabs .wrap::-webkit-scrollbar { display:none }
+  nav.tabs .ind { position:absolute; left:0; top:0; border-radius:99px; background:var(--accent); z-index:0; transition:transform .38s cubic-bezier(.3,1.3,.5,1),width .3s,height .3s,top .3s; pointer-events:none }
+  nav.tabs button { position:relative; z-index:1; background:none; border:0; padding:8px 15px; border-radius:99px; white-space:nowrap; color:var(--mute); font-weight:650; transition:color .2s; display:inline-flex; align-items:center; gap:6px; min-height:40px }
+  nav.tabs button:hover { color:var(--ink) }
+  nav.tabs button[aria-selected="true"] { color:var(--accent-ink) }
+  nav.tabs .ti { font-size:17px; transition:transform .3s cubic-bezier(.3,1.8,.5,1) } nav.tabs button[aria-selected="true"] .ti { transform:scale(1.2) rotate(-6deg) }
+  nav.tabs .short { display:none }
 
-  main { padding:20px 0 56px }
-  section.panel { display:none } section.panel.on { display:block; animation:rise .35s ease both }
-  @keyframes rise { from { opacity:0; transform:translateY(10px) } }
-  h2.sec { font-size:19px; margin:26px 0 4px } h2.sec:first-child { margin-top:4px }
-  .lead { color:var(--mute); margin:0 0 12px; max-width:70ch }
+  main { padding:20px 0 56px; min-height:60vh }
+  section.panel { display:none } section.panel.on { display:block; animation:rise .4s ease both }
+  @keyframes rise { from { opacity:0; transform:translateY(12px) } }
+  h2.sec { font-size:clamp(17px,3.6vw,20px); margin:28px 0 4px } h2.sec:first-child { margin-top:4px }
+  .lead { color:var(--mute); margin:0 0 12px; max-width:72ch }
   .grid { display:grid; gap:12px; grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr)) }
-  .grid.wide { grid-template-columns:repeat(auto-fit,minmax(min(100%,330px),1fr)) }
-  .card { background:var(--card); border:1px solid var(--line); border-radius:14px; padding:14px 16px; box-shadow:var(--shadow); transition:transform .18s,box-shadow .18s }
-  .card.lift:hover { transform:translateY(-3px); box-shadow:0 10px 26px rgba(20,40,25,.13) }
+  .grid.wide { grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr)) }
+  .card { background:var(--card); border:1px solid var(--line); border-radius:16px; padding:14px 16px; box-shadow:var(--shadow); min-width:0; transition:box-shadow .2s }
+  .card.lift { transform:perspective(800px) rotateX(var(--rx,0deg)) rotateY(var(--ry,0deg)); transition:transform .2s ease-out,box-shadow .2s }
+  .card.lift:hover { box-shadow:0 14px 30px rgba(20,40,25,.16) }
+  .rv { opacity:0; translate:0 16px; transition:opacity .55s ease,translate .55s cubic-bezier(.2,.8,.2,1) }
+  .rv.in { opacity:1; translate:0 0 }
+  .card.lift.rv { transition:transform .2s ease-out,box-shadow .2s,opacity .55s ease,translate .55s cubic-bezier(.2,.8,.2,1) }
   .k { color:var(--mute); font-size:12.5px } .note { color:var(--mute); font-size:12.5px; margin-top:8px }
   .bar { display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:8px }
   .seg { display:inline-flex; background:var(--soft); border-radius:99px; padding:3px; gap:2px; flex-wrap:wrap }
-  .seg button { border:0; background:none; padding:4px 12px; border-radius:99px; color:var(--mute); font-size:13px; font-weight:600 }
+  .seg button { border:0; background:none; padding:5px 13px; min-height:34px; border-radius:99px; color:var(--mute); font-size:13px; font-weight:650; transition:background .2s,color .2s,transform .15s }
+  .seg button:active { transform:scale(.94) }
   .seg button.on { background:var(--accent); color:var(--accent-ink) }
-  canvas { max-height:340px }
+  .chartbox { position:relative; height:clamp(220px,40vh,340px); width:100% } .chartbox.tall { height:clamp(240px,46vh,380px) }
+  .chartbox canvas { position:absolute; inset:0; width:100%!important; height:100%!important }
 
   /* insights */
   .insight { display:flex; gap:12px; align-items:flex-start }
-  .ico { flex:none; width:42px; height:42px; border-radius:12px; display:grid; place-items:center; font-size:22px; background:var(--soft) }
-  .insight .t { font-size:12px; text-transform:uppercase; letter-spacing:.06em; color:var(--mute); font-weight:700; display:flex; gap:8px; align-items:center }
+  .ico { flex:none; width:44px; height:44px; border-radius:13px; display:grid; place-items:center; font-size:23px; background:var(--soft); transition:transform .3s cubic-bezier(.3,1.8,.5,1) }
+  .insight:hover .ico { transform:scale(1.15) rotate(-8deg) }
+  .insight .t { font-size:12px; text-transform:uppercase; letter-spacing:.06em; color:var(--mute); font-weight:700; display:flex; gap:8px; align-items:center; flex-wrap:wrap }
   .insight p { margin:2px 0 0 }
   .tag { font-size:11.5px; border-radius:99px; padding:1px 8px; background:var(--soft); color:var(--mute); white-space:nowrap }
   .tag.up { color:var(--up); background:color-mix(in srgb,var(--up) 14%,transparent) }
   .tag.down { color:var(--down); background:color-mix(in srgb,var(--down) 14%,transparent) }
 
   /* kpi */
-  .kpi .v { font-size:30px; font-weight:750; letter-spacing:-.02em; margin-top:2px; font-variant-numeric:tabular-nums }
+  .kpi .v { font-size:clamp(26px,7vw,31px); font-weight:760; letter-spacing:-.02em; margin-top:2px; font-variant-numeric:tabular-nums }
   .kpi .u { font-size:13px; color:var(--mute); font-weight:500; margin-left:4px }
   .kpi .chg { display:flex; gap:6px; flex-wrap:wrap; margin:4px 0 6px }
-  .kpi svg { width:100%; height:44px; display:block; overflow:visible; clip-path:inset(-4px 100% -4px -4px); animation:reveal 1.1s .15s ease forwards }
+  .kpi svg { width:100%; height:46px; display:block; overflow:visible; clip-path:inset(-4px 100% -4px -4px); animation:reveal 1.1s .15s ease forwards }
   .kpi svg path.l { fill:none; stroke:var(--accent); stroke-width:2; stroke-linecap:round; stroke-linejoin:round }
   .kpi svg path.a { fill:url(#g) }
   @keyframes reveal { to { clip-path:inset(-4px -4px -4px -4px) } }
   .kpi .plain { display:none; margin-top:6px; font-size:12.5px; color:var(--mute) }
   body.plain .kpi .plain { display:block }
   .matters { font-size:11.5px; color:var(--mute); margin-top:6px }
+  .kpis { grid-template-columns:repeat(auto-fit,minmax(min(100%,250px),1fr)) }
 
   /* help */
-  details.help { background:var(--soft); border-radius:10px; padding:8px 12px; margin:8px 0 12px; font-size:14px }
-  details.help summary { cursor:pointer; font-weight:600; color:var(--accent) } details.help p { margin:8px 0 2px }
+  details.help { background:var(--soft); border-radius:12px; padding:8px 12px; margin:8px 0 12px; font-size:14px }
+  details.help summary { cursor:pointer; font-weight:650; color:var(--accent); min-height:28px; display:flex; align-items:center } details.help p { margin:8px 0 2px }
   .gloss { display:flex; flex-wrap:wrap; gap:8px; margin-top:6px }
-  .gloss button { border:1px solid var(--line); background:var(--card); border-radius:99px; padding:3px 12px; font-size:13px }
+  .gloss button { border:1px solid var(--line); background:var(--card); border-radius:99px; padding:5px 14px; min-height:34px; font-size:13px; transition:transform .15s,background .2s }
+  .gloss button:active { transform:scale(.93) }
   .gloss button.on { background:var(--accent); color:var(--accent-ink); border-color:var(--accent) }
   #glossText { margin-top:8px; min-height:1.5em }
 
   /* tables / rows */
-  .stat { display:flex; justify-content:space-between; gap:10px; padding:6px 0; border-bottom:1px solid var(--line); font-size:14px }
-  .stat:last-child { border-bottom:0 } .stat b { font-variant-numeric:tabular-nums }
-  .up { color:var(--up) } .down { color:var(--down) } .pct { font-size:12px }
-  table { width:100%; border-collapse:collapse; font-size:13.5px } th,td { text-align:left; padding:7px 8px; border-bottom:1px solid var(--line) }
+  .stat { display:flex; justify-content:space-between; gap:10px; padding:7px 0; border-bottom:1px solid var(--line); font-size:14px }
+  .stat:last-child { border-bottom:0 } .stat b { font-variant-numeric:tabular-nums; text-align:right }
+  .up { color:var(--up) } .down { color:var(--down) } .pct { font-size:12px; white-space:nowrap }
+  table { width:100%; border-collapse:collapse; font-size:13.5px } th,td { text-align:left; padding:8px 8px; border-bottom:1px solid var(--line) }
   th { color:var(--mute); font-weight:600 }
-  .state { font-weight:700 } .FRESH{color:var(--up)} .DUE{color:var(--amber)} .STALE{color:var(--down)}
-  .bar-h { height:5px; border-radius:3px; background:var(--accent); opacity:.55; margin:1px 0 3px; transition:width .6s }
+  .state { font-weight:700; white-space:nowrap } .FRESH{color:var(--up)} .DUE{color:var(--amber)} .STALE{color:var(--down)}
+  .bar-h { height:5px; border-radius:3px; background:var(--accent); opacity:.55; margin:1px 0 3px; width:0; transition:width .9s cubic-bezier(.2,.8,.2,1) }
 
   /* controls */
-  .ctl { display:grid; grid-template-columns:150px 1fr 52px; gap:8px; align-items:center; font-size:13.5px; margin:8px 0 }
-  .ctl input[type=range] { width:100%; accent-color:var(--accent) } .ctl input[type=number] { width:76px; padding:4px 6px; border:1px solid var(--line); border-radius:6px; background:var(--card); color:var(--ink) }
-  .bigres { font-size:34px; font-weight:750; letter-spacing:-.02em }
+  .ctl { display:grid; grid-template-columns:170px 1fr 52px; gap:8px; align-items:center; font-size:13.5px; margin:10px 0 }
+  .ctl span:empty { display:none }
+  .ctl input[type=number] { width:100%; max-width:110px; padding:7px 8px; border:1px solid var(--line); border-radius:8px; background:var(--card); color:var(--ink); font:inherit }
+  input[type=range] { -webkit-appearance:none; appearance:none; width:100%; height:30px; background:transparent; --p:50%; margin:0 }
+  input[type=range]::-webkit-slider-runnable-track { height:8px; border-radius:99px; background:linear-gradient(90deg,var(--accent) var(--p),var(--soft) var(--p)); border:1px solid var(--line) }
+  input[type=range]::-moz-range-track { height:8px; border-radius:99px; background:linear-gradient(90deg,var(--accent) var(--p),var(--soft) var(--p)); border:1px solid var(--line) }
+  input[type=range]::-webkit-slider-thumb { -webkit-appearance:none; width:26px; height:26px; margin-top:-10px; border-radius:50%; background:var(--accent); border:3px solid var(--card); box-shadow:0 2px 8px rgba(0,0,0,.35); transition:transform .15s }
+  input[type=range]::-moz-range-thumb { width:20px; height:20px; border-radius:50%; background:var(--accent); border:3px solid var(--card); box-shadow:0 2px 8px rgba(0,0,0,.35) }
+  input[type=range]:active::-webkit-slider-thumb { transform:scale(1.2) }
+  .bigres { font-size:clamp(32px,8vw,40px); font-weight:780; letter-spacing:-.02em; font-variant-numeric:tabular-nums }
+  .pop { animation:pop .35s cubic-bezier(.3,1.8,.5,1) }
+  @keyframes pop { 40% { transform:scale(1.12); color:var(--accent) } }
   code, pre { font-family:ui-monospace,Menlo,Consolas,monospace; font-size:12.5px } pre { background:var(--soft); padding:10px 12px; border-radius:10px; overflow:auto }
-  .issue { border-top:1px solid var(--line); padding:10px 0 } .issue summary { cursor:pointer; font-weight:600 } .issue p { margin:6px 0 0; color:var(--mute) }
+  .issue { border-top:1px solid var(--line); padding:10px 0 } .issue summary { cursor:pointer; font-weight:600; min-height:28px } .issue p { margin:6px 0 0; color:var(--mute) }
   .skel { background:linear-gradient(90deg,var(--soft),var(--line),var(--soft)); background-size:200% 100%; animation:sh 1.2s infinite; border-radius:8px; min-height:18px }
   @keyframes sh { to { background-position:-200% 0 } }
-  #map path { transition:opacity .15s, stroke-width .15s; cursor:pointer } #map path:hover { opacity:.82; stroke-width:1.6 }
+
+  /* map */
+  #map path { transition:opacity .15s,transform .2s,stroke-width .15s; cursor:pointer; transform-box:fill-box; transform-origin:center; outline:none }
+  #map path:hover,#map path:focus-visible { opacity:.88; transform:scale(1.04); stroke-width:1.8 }
+  #map path.sel { stroke-width:2.4; stroke-opacity:1; transform:scale(1.05) }
+  #mapInfo { margin-top:8px; padding:10px 12px; border-radius:12px; background:var(--soft); min-height:56px; font-size:14px }
+  #mapInfo b { font-size:16px }
+
+  /* fact dialog, toast, rain */
+  dialog.fact { border:0; border-radius:22px; padding:0; width:min(92vw,420px); background:var(--card); color:var(--ink); box-shadow:0 30px 70px rgba(0,0,0,.45) }
+  dialog.fact::backdrop { background:rgba(8,20,12,.6); backdrop-filter:blur(3px) }
+  dialog.fact[open] { animation:flip .5s cubic-bezier(.2,1.3,.4,1) }
+  @keyframes flip { from { opacity:0; transform:perspective(700px) rotateX(-70deg) scale(.8) } }
+  .fact .body { padding:26px 22px 8px; text-align:center }
+  .fact .em { font-size:54px; display:block; animation:bob 2.4s ease-in-out infinite }
+  @keyframes bob { 50% { transform:translateY(-8px) rotate(6deg) } }
+  .fact h3 { font-size:13px; text-transform:uppercase; letter-spacing:.1em; color:var(--mute); margin:6px 0 4px }
+  .fact p { font-size:18px; line-height:1.4; margin:0; font-weight:600 }
+  .fact .how { font-size:12px; color:var(--mute); margin-top:8px; font-weight:400 }
+  .fact .row { display:flex; gap:8px; padding:14px 18px 18px; justify-content:center }
+  .fact .row button { border:0; border-radius:99px; padding:10px 20px; min-height:44px; font-weight:650 }
+  .fact .row .go { background:var(--accent); color:var(--accent-ink) } .fact .row .no { background:var(--soft) }
+  #toast { position:fixed; left:50%; bottom:calc(24px + env(safe-area-inset-bottom)); transform:translate(-50%,30px); background:var(--ink); color:var(--bg); padding:10px 18px; border-radius:99px; font-weight:600; opacity:0; pointer-events:none; transition:all .35s cubic-bezier(.3,1.4,.5,1); z-index:80; max-width:92vw; text-align:center }
+  #toast.on { opacity:1; transform:translate(-50%,0) }
+  .fall { position:fixed; top:-60px; z-index:90; pointer-events:none; animation:fall linear forwards }
+  @keyframes fall { to { transform:translateY(112vh) rotate(var(--rot,360deg)) } }
   footer { color:var(--mute); font-size:12.5px; padding:20px 0 40px; border-top:1px solid var(--line) }
-  @media (max-width:560px) { .ctl { grid-template-columns:1fr 1fr 44px } .ctl label { grid-column:1/-1 } .toggle { margin-left:0 } }
-  @media (prefers-reduced-motion: reduce) { * { animation:none !important; transition:none !important } .kpi svg { clip-path:none } }
+
+  /* phones: bottom tab bar, swipeable key numbers, compact hero */
+  @media (max-width:719px) {
+    nav.tabs { position:fixed; top:auto; bottom:0; left:0; right:0; border-bottom:0; border-top:1px solid var(--line); padding-bottom:env(safe-area-inset-bottom); background:color-mix(in srgb,var(--card) 92%,transparent) }
+    nav.tabs .wrap { display:grid; grid-template-columns:repeat(5,1fr); gap:0; padding-top:6px; padding-bottom:6px; overflow:visible }
+    nav.tabs button { flex-direction:column; gap:1px; padding:5px 2px; font-size:11px; min-height:50px; border-radius:14px }
+    nav.tabs .ti { font-size:21px } nav.tabs .full { display:none } nav.tabs .short { display:inline }
+    main { padding-bottom:calc(86px + env(safe-area-inset-bottom)) } footer { padding-bottom:calc(92px + env(safe-area-inset-bottom)) }
+    #toast { bottom:calc(84px + env(safe-area-inset-bottom)) }
+    html { scroll-padding-top:12px }
+    .hero .wrap { padding-bottom:14px } .hero p { font-size:13.5px; display:-webkit-box; -webkit-line-clamp:3; -webkit-box-orient:vertical; overflow:hidden }
+    .hero .chips { margin-top:10px } .chip { font-size:12px; padding:4px 10px } .hbtn { padding:6px 12px; font-size:13px }
+    .kpis { display:flex; overflow-x:auto; scroll-snap-type:x mandatory; gap:12px; margin:0 -16px; padding:2px 16px 10px; scrollbar-width:none }
+    .kpis::-webkit-scrollbar { display:none }
+    .kpis .card { flex:0 0 76%; scroll-snap-align:center }
+    .kpis .skel { flex:0 0 76% }
+    .ctl { grid-template-columns:1fr 46px } .ctl label { grid-column:1/-1 }
+    .hm { display:none }
+    #ptiles { grid-template-columns:1fr 1fr } #ptiles .card { padding:11px 12px } #ptiles .card div[style] { font-size:20px!important }
+    .push { margin-left:0 } .brk { display:block; flex-basis:100%; height:0 }
+    .seg { max-width:100%; flex-wrap:nowrap; overflow-x:auto; scrollbar-width:none } .seg::-webkit-scrollbar { display:none } .seg button { white-space:nowrap; flex:none }
+    .card { padding:13px 14px }
+  }
+  @media (max-width:380px) { .tank { display:none } .hero-grid { grid-template-columns:1fr } }
+  @media (min-width:1100px) { main { padding-top:26px } .insight p { font-size:15.5px } }
+  @media (prefers-reduced-motion: reduce) {
+    *,*::before,*::after { animation:none !important; transition:none !important }
+    .kpi svg { clip-path:none } .rv { opacity:1; translate:none } #water { transition:none } .ticker { overflow-x:auto }
+    .card.lift { transform:none }
+  }
 </style>
 </head>
 <body>
+<div id="prog" aria-hidden="true"></div>
 <header class="hero">
+  <span class="leaf" aria-hidden="true" style="left:-14px;bottom:-6px;font-size:96px;animation-duration:8s">&#127796;</span>
+  <span class="leaf" aria-hidden="true" style="left:34%;bottom:-18px;font-size:64px;animation-duration:6s;animation-delay:-2s">&#127796;</span>
+  <span class="leaf" aria-hidden="true" style="right:26%;top:-10px;font-size:52px;animation-duration:9s;animation-delay:-4s">&#127796;</span>
   <div class="wrap">
-    <h1>Malaysian palm oil at a glance</h1>
-    <p>How much is produced, how much is in store, what is shipped abroad, what it costs, and where it grows &mdash; from official MPOB and DOSM data, explained in plain language.</p>
-    <div class="chips">
-      <span class="chip" id="chipData"><span class="dot"></span><span>loading&hellip;</span></span>
-      <span class="chip" id="chipPrice" hidden></span>
-      <button class="toggle" id="plainBtn" aria-pressed="false" title="Show short explanations next to every chart and number">&#128161; Explain things to me</button>
+    <div class="hero-grid">
+      <div>
+        <h1><span class="logo" id="logo" role="img" aria-label="palm tree">&#127796;</span> Malaysian <span class="hl">palm oil</span> at a glance</h1>
+        <p>How much is made, how much is in store, what is shipped abroad, what it costs and where it grows &mdash; from official MPOB and DOSM data, in plain language.</p>
+      </div>
+      <div class="tank" id="tankBox" aria-live="polite">
+        <svg viewBox="0 0 100 130" role="img" aria-label="Storage tank gauge" id="tankSvg">
+          <defs>
+            <clipPath id="tc"><rect x="12" y="12" width="76" height="106" rx="14"/></clipPath>
+            <linearGradient id="wg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="var(--water1)"/><stop offset="1" stop-color="var(--water2)"/></linearGradient>
+          </defs>
+          <rect x="12" y="12" width="76" height="106" rx="14" fill="rgba(255,255,255,.14)"/>
+          <g clip-path="url(#tc)">
+            <g id="water"><path class="w1" fill="url(#wg)" d="M-100 0 q25 -9 50 0 t50 0 t50 0 t50 0 t50 0 t50 0 V140 H-100Z"/><path class="w2" fill="url(#wg)" d="M-100 3 q25 8 50 0 t50 0 t50 0 t50 0 t50 0 t50 0 V140 H-100Z"/>
+              <circle class="bubble" cx="34" cy="100" r="2.6" fill="#fff" opacity="0"/><circle class="bubble" cx="58" cy="108" r="2" fill="#fff" opacity="0"/><circle class="bubble" cx="72" cy="96" r="3" fill="#fff" opacity="0"/></g>
+          </g>
+          <rect x="12" y="12" width="76" height="106" rx="14" fill="none" stroke="rgba(255,255,255,.85)" stroke-width="3"/>
+          <path d="M26 30h10M26 52h10M26 74h10M26 96h10" stroke="rgba(255,255,255,.55)" stroke-width="2" stroke-linecap="round"/>
+        </svg>
+        <span class="num" id="tankNum">&nbsp;</span><small id="tankLbl">stock cover</small>
+      </div>
+      <div class="chips">
+        <span class="chip" id="chipData"><span class="dot"></span><span>loading&hellip;</span></span>
+        <span class="chip" id="chipPrice" hidden></span>
+        <span class="brk" aria-hidden="true"></span>
+        <button class="hbtn push" id="surpriseBtn" title="Show a random fact from the latest data">&#127922; Surprise me</button>
+        <button class="hbtn" id="plainBtn" aria-pressed="false" title="Show short explanations next to every chart and number">&#128161; Explain things to me</button>
+        <button class="hbtn sq" id="themeBtn" aria-label="Switch colour theme" title="Switch colour theme">&#127763;</button>
+      </div>
     </div>
   </div>
 </header>
 
-<nav class="tabs" aria-label="Sections"><div class="wrap" role="tablist" id="tabs"></div></nav>
+<div class="ticker" id="ticker" hidden aria-label="Latest figures"><div class="track" id="tickTrack"></div></div>
+
+<nav class="tabs" aria-label="Sections"><div class="wrap" role="tablist" id="tabs"><span class="ind" id="ind" aria-hidden="true"></span></div></nav>
 
 <main class="wrap">
 <!-- ============ OVERVIEW ============ -->
@@ -140,12 +287,12 @@
   <h2 class="sec">Key numbers</h2>
   <p class="lead">Latest figures, with the change since last month and last year, and the last two years as a small chart.</p>
   <svg width="0" height="0" style="position:absolute"><defs><linearGradient id="g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="var(--accent)" stop-opacity=".28"/><stop offset="1" stop-color="var(--accent)" stop-opacity="0"/></linearGradient></defs></svg>
-  <div class="grid" id="kpis"><div class="card skel" style="height:150px"></div><div class="card skel" style="height:150px"></div><div class="card skel" style="height:150px"></div></div>
+  <div class="grid kpis" id="kpis"><div class="card skel" style="height:150px"></div><div class="card skel" style="height:150px"></div><div class="card skel" style="height:150px"></div></div>
 
   <h2 class="sec">Palm oil price over time</h2>
   <div class="card">
     <div class="bar"><strong>Crude palm oil, RM per tonne</strong><span class="seg" id="freqSeg"></span></div>
-    <canvas id="priceChart" role="img" aria-label="Crude palm oil price over time"></canvas>
+    <div class="chartbox"><canvas id="priceChart" role="img" aria-label="Crude palm oil price over time"></canvas></div>
     <div class="note" id="priceNote"></div>
     <details class="help"><summary>What am I looking at?</summary><p>The line is the price a tonne of crude palm oil fetched on the Malaysian market. &ldquo;Daily&rdquo; shows each trading day; the other views average the days into weeks, months or quarters so long trends are easier to see.</p></details>
   </div>
@@ -163,31 +310,32 @@
   <h2 class="sec">Supply, demand and stocks</h2>
   <p class="lead">For traders, refiners and analysts: how production, exports and stocks have moved together.</p>
   <div class="card"><div class="bar"><strong>Production, exports and stocks (million tonnes, monthly)</strong></div>
-    <canvas id="tradeChart" role="img" aria-label="Production, exports and stocks over time"></canvas>
-    <details class="help"><summary>How to read this</summary><p>When stocks (the dark line) climb, more oil is being made than shipped or used at home. When they fall, the country is drawing down its tanks. Production is seasonal &mdash; it usually peaks around September to October and dips in the first quarter.</p></details>
+    <div class="chartbox tall"><canvas id="tradeChart" role="img" aria-label="Production, exports and stocks over time"></canvas></div>
+    <details class="help"><summary>How to read this</summary><p>When stocks (the amber line) climb, more oil is being made than shipped or used at home. When they fall, the country is drawing down its tanks. Production is seasonal &mdash; it usually peaks around September to October and dips in the first quarter.</p></details>
   </div>
 
   <div class="grid wide" style="margin-top:12px">
     <div class="card"><strong>Latest month&rsquo;s balance <span class="tag">derived</span></strong><div id="bal" style="margin-top:6px"></div>
       <details class="help"><summary>What does this mean?</summary><p>Starting from last month&rsquo;s stock, add what was produced and imported, subtract what is left &mdash; the rest was <em>used</em>: shipped abroad or consumed at home. <b>Stock cover</b> says how many months of exports the stock could fill.</p></details></div>
-    <div class="card"><strong>Production vs the same month in earlier years</strong><canvas id="prodChart" role="img" aria-label="Production compared with earlier years"></canvas>
+    <div class="card"><strong>Production vs the same month in earlier years</strong><div class="chartbox"><canvas id="prodChart" role="img" aria-label="Production compared with earlier years"></canvas></div>
       <div class="note" id="prodNote"></div></div>
   </div>
 
   <h2 class="sec">Price statistics <span class="tag">derived</span></h2>
   <div class="grid" id="ptiles"></div>
-  <div class="card" style="margin-top:12px"><strong>Does the price follow the seasons?</strong><canvas id="seasChart" role="img" aria-label="Average monthly price by year"></canvas>
+  <div class="card" style="margin-top:12px"><strong>Does the price follow the seasons?</strong><div class="chartbox"><canvas id="seasChart" role="img" aria-label="Average monthly price by year"></canvas></div>
     <div class="note">Each line is one year&rsquo;s monthly average. Only about three years of daily prices are published, so this cannot show a long-run pattern.</div></div>
 </section>
 
 <!-- ============ REGIONS ============ -->
 <section class="panel" id="regions" role="tabpanel">
   <h2 class="sec">Where palm oil is grown and made</h2>
-  <p class="lead">Pick a measure to colour the map. For planters and agronomists: compare your state with the national figure.</p>
+  <p class="lead">Pick a measure to colour the map, then tap a state. For planters and agronomists: compare your state with the national figure.</p>
   <div class="card">
     <div class="bar"><strong id="mapTitle">Map</strong><span class="seg" id="mapTabs"></span></div>
     <div class="grid wide" style="align-items:start">
-      <div><svg id="map" viewBox="0 0 640 300" style="width:100%;height:auto" role="img" aria-label="Map of Malaysian states"></svg>
+      <div><svg id="map" viewBox="0 0 640 300" style="width:100%;height:auto" role="group" aria-label="Map of Malaysian states"></svg>
+        <div id="mapInfo" aria-live="polite">Tap or hover a state to see its figure.</div>
         <div class="note" id="legend"></div></div>
       <div id="mapList"></div>
     </div>
@@ -227,7 +375,7 @@
 <section class="panel" id="data" role="tabpanel">
   <h2 class="sec">Is the data up to date?</h2>
   <p class="lead">One row per dataset. &ldquo;Fresh&rdquo; means the newest figure is about as recent as MPOB publishes (monthly data arrives around the 10th for the month before).</p>
-  <div class="card" style="overflow:auto"><table id="fresh"><thead><tr><th>Dataset</th><th>Source id</th><th>Covers</th><th>Series</th><th>Status</th></tr></thead><tbody></tbody></table></div>
+  <div class="card" style="overflow:auto"><table id="fresh"><thead><tr><th>Dataset</th><th class="hm">Source id</th><th>Covers</th><th>Series</th><th>Status</th></tr></thead><tbody></tbody></table></div>
 
   <h2 class="sec">Known data issues</h2>
   <p class="lead">Read before you rely on a number. Also listed in the project README.</p>
@@ -252,6 +400,10 @@ GET /v1/freshness   /v1/coverage   /v1/issues</pre>
 </main>
 
 <footer><div class="wrap">Figures come from public MPOB and DOSM releases and may be revised. &ldquo;Derived&rdquo; means calculated here, not published. Not investment advice.</div></footer>
+
+<dialog class="fact" id="fact"><div class="body"><span class="em" id="factEm"></span><h3 id="factT"></h3><p id="factP"></p><div class="how" id="factH"></div></div>
+  <div class="row"><button class="go" id="factNext">&#127922; Another</button><button class="no" id="factClose">Close</button></div></dialog>
+<div id="toast" role="status"></div>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
 <script>
@@ -284,21 +436,78 @@ const GLOSSARY = [
   ["PH / NT", "Public holiday / no trading. These days have no price and are left out of averages."],
 ];
 
+/* ---------------------------------------------------------------- theme, charts defaults, toast, rain */
+const root = document.documentElement;
+function applyChartTheme() {
+  if (!window.Chart) return;
+  Chart.defaults.color = css("--mute"); Chart.defaults.borderColor = css("--line");
+  Chart.defaults.font.family = getComputedStyle(document.body).fontFamily; Chart.defaults.font.size = 12;
+  Chart.defaults.maintainAspectRatio = false; Chart.defaults.interaction = { mode: "index", intersect: false };
+  Chart.defaults.plugins.tooltip.padding = 10; Chart.defaults.plugins.tooltip.cornerRadius = 10; Chart.defaults.plugins.legend.labels.usePointStyle = true;
+}
+const THEMES = ["auto", "dark", "light"], THEME_ICON = { auto: "\u{1F313}", dark: "\u{1F319}", light: "☀️" };
+function setTheme(t) {
+  if (t === "auto") root.removeAttribute("data-theme"); else root.dataset.theme = t;
+  $("#themeBtn").textContent = THEME_ICON[t]; $("#themeBtn").title = "Theme: " + t + " (tap to change)"; store.set("theme", t);
+  applyChartTheme();
+}
+$("#themeBtn").onclick = () => {
+  const cur = store.get("theme") || "auto", nx = THEMES[(THEMES.indexOf(cur) + 1) % 3]; setTheme(nx);
+  Object.values(Chart.instances).forEach(c => c.destroy());
+  Object.keys(loaded).forEach(k => delete loaded[k]); showTab(location.hash.slice(1) || "overview", false, true);
+  toast(nx === "auto" ? "Theme follows your device" : nx === "dark" ? "Dark theme" : "Light theme");
+};
+let toastT;
+function toast(msg) { const t = $("#toast"); t.textContent = msg; t.classList.add("on"); clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove("on"), 2600); }
+function rain(list, n = 28) {
+  if (reduced) return;
+  for (let i = 0; i < n; i++) {
+    const s = el("span", "fall", list[i % list.length]);
+    s.style.cssText = `left:${Math.random() * 100}vw;font-size:${18 + Math.random() * 26}px;animation-duration:${2.2 + Math.random() * 2.2}s;animation-delay:${Math.random() * .9}s;--rot:${(Math.random() < .5 ? -1 : 1) * (180 + Math.random() * 360)}deg`;
+    document.body.append(s); setTimeout(() => s.remove(), 6000);
+  }
+}
+let taps = 0, tapT;
+$("#logo").onclick = () => { taps++; clearTimeout(tapT); tapT = setTimeout(() => taps = 0, 1800);
+  if (taps >= 5) { taps = 0; rain(["\u{1F334}", "\u{1F334}", "\u{1F6E2}️", "\u{1F49A}", "\u{1FA99}"], 36); toast("You found the palm grove \u{1F334}"); } };
+
 /* ---------------------------------------------------------------- tabs */
-const TABS = [["overview", "\u{1F3E0} Overview"], ["markets", "\u{1F4C8} Markets"], ["regions", "\u{1F5FA}️ Regions"], ["outlook", "\u{1F52E} Outlook"], ["data", "\u{1F4D6} Data & methods"]];
+const TABS = [["overview", "\u{1F3E0}", "Overview", "Overview"], ["markets", "\u{1F4C8}", "Markets", "Markets"], ["regions", "\u{1F5FA}️", "Regions", "Regions"], ["outlook", "\u{1F52E}", "Outlook", "Outlook"], ["data", "\u{1F4D6}", "Data & methods", "Data"]];
 const loaded = {};
 const INIT = { overview: initOverview, markets: initMarkets, regions: initRegions, outlook: initOutlook, data: initData };
-function showTab(id, push = true) {
+function moveInd() {
+  const b = $('#tabs button[aria-selected="true"]'), ind = $("#ind"); if (!b) return;
+  ind.style.width = b.offsetWidth + "px"; ind.style.height = b.offsetHeight + "px"; ind.style.top = b.offsetTop + "px"; ind.style.transform = `translateX(${b.offsetLeft}px)`;
+  if (b.scrollIntoView) b.scrollIntoView({ block: "nearest", inline: "center" });
+}
+function showTab(id, push = true, keepScroll = false) {
   if (!INIT[id]) id = "overview";
   $$("#tabs button").forEach(b => b.setAttribute("aria-selected", b.dataset.t === id));
   $$("section.panel").forEach(s => s.classList.toggle("on", s.id === id));
   if (push) history.replaceState(null, "", "#" + id);
-  window.scrollTo({ top: 0, behavior: reduced ? "auto" : "smooth" });
-  if (!loaded[id]) { loaded[id] = true; INIT[id]().catch(e => console.error(id, e)); }
+  if (!keepScroll) window.scrollTo({ top: 0, behavior: reduced ? "auto" : "smooth" });
+  moveInd();
+  if (!loaded[id]) { loaded[id] = true; INIT[id]().catch(e => console.error(id, e)).finally(() => reveal($("#" + id))); } else reveal($("#" + id));
   if (store.get("plain") === "1") $$("details.help").forEach(d => d.open = true);
 }
-TABS.forEach(([id, label]) => { const b = el("button", "", label); b.dataset.t = id; b.setAttribute("role", "tab"); b.onclick = () => showTab(id); $("#tabs").append(b); });
+TABS.forEach(([id, ico, full, short]) => { const b = el("button"); b.dataset.t = id; b.setAttribute("role", "tab");
+  b.innerHTML = `<span class="ti" aria-hidden="true">${ico}</span><span class="full">${full}</span><span class="short">${short}</span>`;
+  b.onclick = () => showTab(id); $("#tabs").append(b); });
 addEventListener("hashchange", () => showTab(location.hash.slice(1), false));
+addEventListener("resize", moveInd);
+
+/* scroll reveal, card tilt, progress bar */
+const io = "IntersectionObserver" in window ? new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add("in"); io.unobserve(e.target); setTimeout(() => e.target.style.transitionDelay = "", 900); } }), { threshold: .08, rootMargin: "0px 0px -20px 0px" }) : null;
+function reveal(scope) {
+  $$(".card:not(.rv), h2.sec:not(.rv)", scope).forEach((n, i) => { n.classList.add("rv"); n.style.transitionDelay = Math.min(i % 6, 5) * 55 + "ms"; if (io) io.observe(n); else n.classList.add("in"); });
+}
+if (matchMedia("(hover:hover) and (pointer:fine)").matches && !reduced) {
+  document.addEventListener("pointermove", e => { const c = e.target.closest && e.target.closest(".card.lift"); if (!c) return;
+    const r = c.getBoundingClientRect(), x = (e.clientX - r.left) / r.width - .5, y = (e.clientY - r.top) / r.height - .5;
+    c.style.setProperty("--ry", (x * 7).toFixed(2) + "deg"); c.style.setProperty("--rx", (-y * 7).toFixed(2) + "deg"); });
+  document.addEventListener("pointerout", e => { const c = e.target.closest && e.target.closest(".card.lift"); if (c && !c.contains(e.relatedTarget)) { c.style.setProperty("--rx", "0deg"); c.style.setProperty("--ry", "0deg"); } });
+}
+addEventListener("scroll", () => { const h = document.documentElement; $("#prog").style.transform = `scaleX(${Math.min(1, scrollY / Math.max(1, h.scrollHeight - innerHeight))})`; }, { passive: true });
 
 const plainBtn = $("#plainBtn");
 function setPlain(on) {
@@ -321,8 +530,32 @@ function spark(vals) {
   return `<svg viewBox="0 0 ${w} ${h}" preserveAspectRatio="none" aria-hidden="true"><path class="a" d="${d}L${w},${h}L0,${h}Z"/><path class="l" pathLength="1" d="${d}" vector-effect="non-scaling-stroke"/></svg>`;
 }
 const DECIMALS = { price: 0, production: 2, exports: 2, stocks: 2, yield: 2, area: 2 };
+let O = null, A = null;
+let coreP;
+function core() { return coreP || (coreP = Promise.all([get("/v1/overview").then(x => O = x), get("/v1/analytics").then(x => A = x).catch(() => null)])); }
+function drawTank() {
+  const b = A && A.balance; if (!b || b.stock_cover_months_of_exports == null) return;
+  const m = b.stock_cover_months_of_exports, frac = Math.max(.04, Math.min(1, m / 3));
+  $("#water").style.setProperty("--wy", (118 - frac * 106).toFixed(1) + "px");
+  $("#tankLbl").textContent = "months of export cover";
+  $("#tankSvg").setAttribute("aria-label", `Storage tank gauge: stocks could fill ${m.toFixed(1)} months of exports. A full tank is 3 months.`);
+  $("#tankBox").title = "Stock cover: how many months of exports the stored oil could supply. A full tank on this gauge is 3 months."; countUp($("#tankNum"), m, 1);
+}
+function drawTicker(o) {
+  const items = o.kpis.map(k => { const v = k.mom_pct, cls = dirCls(v);
+    return `<span class="it"><span class="k">${k.label}</span><b>${fmt(k.value, DECIMALS[k.key] ?? 2)}</b><span class="k">${k.unit}</span>${v == null ? "" : `<span class="${cls}">${arrow(v)} ${pc(v)}</span>`}</span>`; }).join("");
+  $("#tickTrack").innerHTML = items + items; $("#ticker").hidden = false;
+}
+async function heroInit() {
+  await core(); const o = O; drawTank(); drawTicker(o);
+  const latest = o.kpis.find(k => k.key === "production");
+  $("#chipData").innerHTML = `<span class="dot"></span><span>Production data to ${latest ? latest.period_label : "n/a"}</span>`;
+  const p = o.kpis.find(k => k.key === "price"); if (p) { const c = $("#chipPrice"); c.hidden = false; c.textContent = `Price to ${p.period_label}`; }
+  get("/v1/freshness").then(f => { const worst = f.some(x => x.state === "STALE") ? "bad" : f.some(x => x.state === "DUE") ? "warn" : "";
+    $("#chipData .dot").className = "dot " + worst; }).catch(() => {});
+}
 async function initOverview() {
-  const [o] = await Promise.all([get("/v1/overview"), drawPrice()]);
+  await Promise.all([core(), drawPrice()]); const o = O;
   const ins = $("#insights"); ins.replaceChildren();
   o.insights.forEach(i => {
     const c = el("div", "card lift insight"); c.append(el("div", "ico", ICONS[i.icon] || "•"));
@@ -339,12 +572,7 @@ async function initOverview() {
       <div class="chg">${chg}</div>${spark(k.spark)}<div class="plain">${k.plain}</div><div class="matters">Matters to: ${k.matters}</div>`;
     box.append(c); countUp($(".num", c), k.value, DECIMALS[k.key] ?? 2);
   });
-  const latest = o.kpis.find(k => k.key === "production");
-  $("#chipData").innerHTML = `<span class="dot"></span><span>Production data to ${latest ? latest.period_label : "n/a"}</span>`;
-  const p = o.kpis.find(k => k.key === "price"); if (p) { const c = $("#chipPrice"); c.hidden = false; c.textContent = `Price to ${p.period_label}`; }
-  get("/v1/freshness").then(f => { const worst = f.some(x => x.state === "STALE") ? "bad" : f.some(x => x.state === "DUE") ? "warn" : "";
-    $("#chipData .dot").className = "dot " + worst; }).catch(() => {});
-  const gc = $("#glossChips");
+  const gc = $("#glossChips"); gc.replaceChildren();
   GLOSSARY.slice(0, 8).forEach(([t, d]) => { const b = el("button", "", t); b.onclick = () => { $$("button", gc).forEach(x => x.classList.remove("on")); b.classList.add("on"); $("#glossText").textContent = t + " — " + d; }; gc.append(b); });
   $("#glossText").textContent = "Tap a word above for a one-line explanation.";
 }
@@ -355,21 +583,51 @@ async function drawPrice() {
   const d = await get(`/v1/series?key=mpob:cpo_daily&freq=${freq}`);
   const data = freq === "daily" ? d.data.slice(-260) : d.data;
   if (priceChart) priceChart.destroy();
+  const fill = ctx => { const { chart } = ctx, a = chart.chartArea; if (!a) return css("--accent") + "22"; const g = chart.ctx.createLinearGradient(0, a.top, 0, a.bottom); g.addColorStop(0, css("--accent") + "55"); g.addColorStop(1, css("--accent") + "00"); return g; };
   priceChart = new Chart($("#priceChart"), { type: "line",
-    data: { labels: data.map(x => x.period), datasets: [{ label: "RM per tonne", data: data.map(x => x.value), borderColor: css("--accent"), backgroundColor: css("--accent") + "22", fill: true, pointRadius: freq === "daily" ? 0 : 2, tension: .25, spanGaps: true }] },
-    options: { plugins: { legend: { display: false } }, scales: { x: { ticks: { maxTicksLimit: 9 } } }, animation: { duration: reduced ? 0 : 700 } } });
+    data: { labels: data.map(x => x.period), datasets: [{ label: "RM per tonne", data: data.map(x => x.value), borderColor: css("--accent"), borderWidth: 2.5, backgroundColor: fill, fill: true, pointRadius: freq === "daily" ? 0 : 2, pointHoverRadius: 6, tension: .3, spanGaps: true }] },
+    options: { plugins: { legend: { display: false } }, scales: { x: { ticks: XT(), grid: { display: false } } }, animation: { duration: reduced ? 0 : 900, easing: "easeOutQuart" } } });
   $("#priceNote").textContent = freq === "daily" ? "Actual daily prices, last ~260 trading days." : "Averages of daily prices (derived).";
 }
 
+/* ---------------------------------------------------------------- surprise me */
+let SP = null, factI = -1;
+async function facts() {
+  await core().catch(() => {});
+  if (!SP) SP = await get("/v1/spatial?metric=production").catch(() => null);
+  const ml = per => /^\d{4}-\d{2}$/.test(per || "") ? new Date(per + "-01T00:00:00").toLocaleDateString("en-GB", { month: "long", year: "numeric" }) : per;
+  const f = [], p = A && A.price, b = A && A.balance, pr = A && A.production;
+  if (p && p.latest && p.high_12m > p.low_12m) { const pos = (p.latest.value - p.low_12m) / (p.high_12m - p.low_12m) * 100;
+    f.push(["\u{1FA99}", "Where the price sits", `Over the last 12 months crude palm oil ranged from RM ${fmt(p.low_12m, 0)} to RM ${fmt(p.high_12m, 0)} a tonne. Today it is ${pos.toFixed(0)}% of the way up that range.`, "Derived from daily prices"]);
+    f.push(["\u{1F3A2}", "How bumpy is it?", `Prices swing about ${p.vol_annualised_pct}% a year (annualised). That is the typical wobble, not a forecast.`, "Derived from daily price changes"]); }
+  if (b && b.stock_cover_months_of_exports != null) f.push(["\u{1F6E2}️", "Tank talk", `Stored palm oil could cover about ${b.stock_cover_months_of_exports.toFixed(1)} months of exports at last month’s pace.`, "Derived: stocks ÷ monthly exports"]);
+  if (b && b.implied_domestic_use) f.push(["\u{1F3E0}", "Closer to home", `Roughly ${fmt(b.implied_domestic_use / 1000, 0)} thousand tonnes stayed in Malaysia last month (implied, after exports and the change in stocks).`, "Derived from the monthly balance"]);
+  if (pr && pr.latest && pr.vs_median_pct != null) f.push(["\u{1F334}", "Season check", `Last month’s output was ${pc(pr.vs_median_pct)} against the usual for that month in earlier years.`, "Derived: compared with the same month of earlier years"]);
+  if (SP) { const st = SP.states.find(s => s.state === "sabah_sarawak"); if (st && st.share_pct != null) f.push(["\u{1F5FA}️", "Borneo power", `Sabah and Sarawak together made ${st.share_pct}% of Malaysia’s crude palm oil in ${ml(SP.period)}.`, "Derived from state production"]);
+    const top = SP.states.filter(s => !s.aggregate && s.share_pct != null).sort((x, y) => y.share_pct - x.share_pct)[0]; if (top) f.push(["\u{1F451}", "Top state", `${nice(top.state)} led the country with ${top.share_pct}% of crude palm oil in ${ml(SP.period)}.`, "Derived from state production"]); }
+  if (O) O.kpis.filter(k => k.yoy_pct != null).forEach(k => f.push([ICONS.leaf, k.label + " over a year", `${k.label} is ${pc(k.yoy_pct)} against a year ago (${k.period_label}).`, "Derived from published figures"]));
+  return f;
+}
+async function surprise(again) {
+  const f = await facts(); if (!f.length) { toast("Still loading the data, try again in a moment"); return; }
+  let i; do { i = Math.floor(Math.random() * f.length); } while (f.length > 1 && i === factI); factI = i;
+  const [em, t, p, h] = f[i]; $("#factEm").textContent = em; $("#factT").textContent = t; $("#factP").textContent = p; $("#factH").textContent = h;
+  const d = $("#fact"); if (!d.open) { d.showModal ? d.showModal() : d.setAttribute("open", ""); } else { d.style.animation = "none"; void d.offsetWidth; d.style.animation = ""; }
+  rain([em, "✨"], 14);
+}
+$("#surpriseBtn").onclick = () => surprise();
+$("#factNext").onclick = () => surprise(true);
+$("#factClose").onclick = () => $("#fact").close();
+$("#fact").addEventListener("click", e => { if (e.target === e.currentTarget) e.currentTarget.close(); });
+
 /* ---------------------------------------------------------------- markets */
-let A = null;
 async function initMarkets() {
-  A = await get("/v1/analytics"); const p = A.price;
+  if (!A) A = await get("/v1/analytics"); const p = A.price;
   const t = (l, v, s) => `<div class="card lift"><div class="k">${l}</div><div style="font-size:24px;font-weight:700">${v}</div><div class="k">${s}</div></div>`;
   $("#ptiles").innerHTML = t("Latest price", fmt(p.latest.value, 1), p.latest.date + " · RM/t") + t("Last month", pc(p.change_pct["1m"]), "3 months " + pc(p.change_pct["3m"])) +
     t("Last 12 months", pc(p.change_pct["12m"]), "vs 12-month average " + pc(p.vs_12m_avg_pct)) + t("Volatility", p.vol_annualised_pct + "%", "annualised; higher = bumpier") + t("12-month range", fmt(p.low_12m, 0) + "–" + fmt(p.high_12m, 0), "RM per tonne");
   const cols = [css("--mute"), css("--amber"), css("--accent"), css("--down")], yrs = Object.keys(p.monthly_by_year);
-  new Chart($("#seasChart"), { type: "line", data: { labels: ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"], datasets: yrs.map((y, i) => ({ label: y, borderColor: cols[i % 4], pointRadius: 2, data: [1,2,3,4,5,6,7,8,9,10,11,12].map(m => p.monthly_by_year[y][m] ?? null) })) }, options: { plugins: { legend: { position: "bottom" } } } });
+  new Chart($("#seasChart"), { type: "line", data: { labels: ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"], datasets: yrs.map((y, i) => ({ label: y, borderColor: cols[i % 4], borderWidth: 2.2, tension: .3, pointRadius: 2, data: [1,2,3,4,5,6,7,8,9,10,11,12].map(m => p.monthly_by_year[y][m] ?? null) })) }, options: { plugins: { legend: { position: "bottom" } } } });
   const b = A.balance, bal = $("#bal");
   if (b) { const row = (l, v, u = " t", d = 0) => `<div class="stat"><span>${l}</span><b>${typeof v === "number" ? fmt(v, d) : v}${u}</b></div>`;
     bal.innerHTML = row("Stock at start of month", b.opening_stock) + row("+ Crude palm oil made", b.production) + row("+ Imports", b.imports) + row("− Stock at end of month", b.closing_stock) +
@@ -381,8 +639,8 @@ async function initMarkets() {
     new Chart($("#prodChart"), { type: "line", data: { labels: ser.map(x => x.period), datasets: [
       { label: "Usual range (middle half of earlier years)", data: band("p75"), borderColor: "transparent", backgroundColor: css("--line"), pointRadius: 0, fill: "+1" },
       { label: "p25", data: band("p25"), borderColor: "transparent", pointRadius: 0 },
-      { label: "Production (t)", data: ser.map(x => x.value), borderColor: css("--accent"), pointRadius: 2 }] },
-      options: { plugins: { legend: { labels: { filter: i => i.text !== "p25" } } }, scales: { x: { ticks: { maxTicksLimit: 8 } } } } });
+      { label: "Production (t)", data: ser.map(x => x.value), borderColor: css("--accent"), borderWidth: 2.4, tension: .25, pointRadius: 2 }] },
+      options: { plugins: { legend: { position: "bottom", labels: { filter: i => i.text !== "p25" } } }, scales: { x: { ticks: XT() } } } });
     $("#prodNote").textContent = `${pr.latest.period}: ${fmt(pr.latest.value, 0)} t, ${pr.position || "no band"}` + (pr.vs_median_pct != null ? ` (${pc(pr.vs_median_pct)} vs the usual for the month)` : "") + (pr.yoy_pct != null ? `; ${pc(pr.yoy_pct)} on a year ago.` : ".");
   }
   const keys = [["Production", "bepi:cpo_production:production_of_crude_palm_oil:malaysia:tonnes", css("--accent")],
@@ -391,12 +649,12 @@ async function initMarkets() {
   const sets = await Promise.all(keys.map(k => get(`/v1/series?key=${k[1]}&freq=monthly`)));
   const labels = [...new Set(sets.flatMap(s => s.data.map(x => x.period)))].sort().slice(-60);
   new Chart($("#tradeChart"), { type: "line", data: { labels, datasets: sets.map((s, i) => { const m = Object.fromEntries(s.data.map(x => [x.period, x.value / 1e6]));
-    return { label: keys[i][0], data: labels.map(l => m[l] ?? null), borderColor: keys[i][2], pointRadius: 0, tension: .25, spanGaps: false }; }) },
-    options: { plugins: { legend: { position: "bottom" } }, scales: { x: { ticks: { maxTicksLimit: 10 } }, y: { title: { display: true, text: "million tonnes" } } } } });
+    return { label: keys[i][0], data: labels.map(l => m[l] ?? null), borderColor: keys[i][2], borderWidth: 2.4, pointRadius: 0, pointHoverRadius: 5, tension: .3, spanGaps: false }; }) },
+    options: { plugins: { legend: { position: "bottom" } }, scales: { x: { ticks: XT(), grid: { display: false } }, y: { title: { display: true, text: "million tonnes" } } } } });
 }
 
 /* ---------------------------------------------------------------- regions */
-let GEO = null, mapMetric = "production";
+let GEO = null, mapMetric = "production", MAPD = null;
 const MAPS = { production: "Production", oer: "Oil extraction rate", ffb: "FFB received", yield: "Fruit yield", area: "Planted area" };
 const project = c => [(c[0] - 99) / 21 * 640, (8 - c[1]) / 8 * 300];
 const pathOf = g => (g.type === "Polygon" ? [g.coordinates] : g.coordinates).map(p => p.map(r => "M" + r.map(c => project(c).map(n => n.toFixed(1)).join(",")).join("L") + "Z").join("")).join("");
@@ -409,25 +667,37 @@ async function initRegions() {
   Object.entries(MAPS).forEach(([k, l]) => { const b = el("button", k === mapMetric ? "on" : "", l); b.onclick = () => { mapMetric = k; $$("button", tabs).forEach(x => x.classList.toggle("on", x === b)); drawMap(); }; tabs.append(b); });
   GEO = await get("/boundaries/my_states.geojson"); await drawMap();
 }
+function showState(key, pin) {
+  if (!MAPD) return; const s = MAPD.states.find(x => x.state === key), d = MAPD, info = $("#mapInfo");
+  if (pin) $$("#map path").forEach(p => p.classList.toggle("sel", p.dataset.k === key));
+  if (!s) { info.innerHTML = `<b>${nice(key)}</b><br><span class="k">Not reported separately in this table (grouped under “Other states”).</span>`; return; }
+  const bits = [s.share_pct != null ? s.share_pct + "% of Malaysia" : null, d.diverging && s.vs_national != null ? (s.vs_national > 0 ? "+" : "") + s.vs_national.toFixed(2) + " vs national" : null].filter(Boolean).join(" · ");
+  info.innerHTML = `<b>${nice(key)}</b> &nbsp;${fmt(s.value)} <span class="k">${d.unit}</span>` + (s.yoy_pct != null ? ` <span class="${dirCls(s.yoy_pct)} pct">${arrow(s.yoy_pct)} ${pc(s.yoy_pct)} vs a year ago</span>` : "") + (bits ? `<br><span class="k">${bits}</span>` : "");
+}
 async function drawMap() {
   let d; try { d = await get("/v1/spatial?metric=" + mapMetric); } catch { $("#mapTitle").textContent = MAPS[mapMetric] + ": no data yet"; return; }
+  MAPD = d;
   const by = Object.fromEntries(d.states.map(s => [s.state, s])), vals = d.states.filter(s => !s.aggregate).map(s => s.value);
   const lo = Math.min(...vals), hi = Math.max(...vals), half = Math.max(...vals.map(v => Math.abs(v - d.national)));
   $("#mapTitle").textContent = `${d.label} (${d.unit}), ${d.period}`;
   $("#map").innerHTML = GEO.features.map(f => {
-    const s = by[f.properties.bepi.toLowerCase().replace(/ /g, "_")];
+    const k = f.properties.bepi.toLowerCase().replace(/ /g, "_"), s = by[k];
     const t = !s ? null : d.diverging ? .5 + (s.value - d.national) / (2 * half || 1) : (s.value - lo) / ((hi - lo) || 1);
-    const tip = s ? `${nice(f.properties.bepi.toLowerCase().replace(/ /g, "_"))}: ${fmt(s.value)} ${d.unit}` + (s.yoy_pct != null ? `, ${pc(s.yoy_pct)} vs a year ago` : "") : nice(f.properties.bepi.toLowerCase().replace(/ /g, "_")) + ": not reported separately";
-    return `<path d="${pathOf(f.geometry)}" fill="${t == null ? "var(--line)" : ramp(t, d.diverging)}" stroke="var(--ink)" stroke-width=".6" stroke-opacity=".5"><title>${tip}</title></path>`; }).join("");
+    return `<path data-k="${k}" tabindex="0" role="button" aria-label="${nice(k)}${s ? ": " + fmt(s.value) + " " + d.unit : ": not reported separately"}" d="${pathOf(f.geometry)}" fill="${t == null ? "var(--line)" : ramp(t, d.diverging)}" stroke="var(--ink)" stroke-width=".6" stroke-opacity=".5"/>`; }).join("");
+  $$("#map path").forEach(p => { p.onpointerenter = e => { if (e.pointerType === "mouse") showState(p.dataset.k, false); };
+    p.onclick = () => showState(p.dataset.k, true); p.onkeydown = e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); showState(p.dataset.k, true); } }; });
+  $("#mapInfo").textContent = "Tap or hover a state to see its figure.";
   $("#legend").textContent = d.diverging ? `Green is above the national figure (${fmt(d.national)} ${d.unit}), orange below.` : `Darker is higher (${fmt(lo, 0)} to ${fmt(hi, 0)} ${d.unit}).`;
   const rows = d.states.slice().sort((a, b) => b.value - a.value), max = Math.max(...vals);
   $("#mapList").innerHTML = rows.map(s => {
     const extra = d.diverging ? (s.vs_national == null ? "" : (s.vs_national > 0 ? "+" : "") + s.vs_national.toFixed(2) + " vs MY") : (s.share_pct == null ? "" : s.share_pct + "% of MY");
-    return `<div class="stat" style="${s.aggregate ? "font-weight:700" : ""}"><span>${nice(s.state)}</span><span>${fmt(s.value)} <span class="k">${extra}</span> <span class="${dirCls(s.yoy_pct)} pct">${s.yoy_pct == null ? "" : arrow(s.yoy_pct) + " " + pc(s.yoy_pct)}</span></span></div>` +
-      (s.aggregate ? "" : `<div class="bar-h" style="width:${(s.value / max * 100).toFixed(0)}%"></div>`); }).join("");
+    return `<div class="stat" style="${s.aggregate ? "font-weight:700" : ""}"><span>${nice(s.state)}</span><span style="text-align:right">${fmt(s.value)} <span class="k">${extra}</span> <span class="${dirCls(s.yoy_pct)} pct">${s.yoy_pct == null ? "" : arrow(s.yoy_pct) + " " + pc(s.yoy_pct)}</span></span></div>` +
+      (s.aggregate ? "" : `<div class="bar-h" data-w="${(s.value / max * 100).toFixed(0)}"></div>`); }).join("");
+  requestAnimationFrame(() => requestAnimationFrame(() => $$("#mapList .bar-h").forEach(b => b.style.width = b.dataset.w + "%")));
 }
 
 /* ---------------------------------------------------------------- outlook */
+const XT = () => ({ maxTicksLimit: innerWidth < 560 ? 4 : 7, maxRotation: 0 });
 const clamp = (x, a, b) => Math.min(b, Math.max(a, x));
 function simModel(oni, lag, b50, a, stockNow, px) {
   const lagF = clamp((lag - 3) / 9, 0, 1), loss = a.loss * Math.pow(oni, 1.3) * lagF, prod = a.base * (1 - loss / 100), use = a.use + a.b50 * b50 / 100;
@@ -438,16 +708,19 @@ const PRESETS = { "La Niña": [0.2, 12, 0], "Normal": [1, 12, 0], "Strong El Ni�
 async function initOutlook() {
   if (!A) A = await get("/v1/analytics");
   const seg = $("#presets");
-  Object.keys(PRESETS).forEach(n => { const b = el("button", "", n); b.onclick = () => { ["oni", "lag", "b50"].forEach((id, i) => $("#" + id).value = PRESETS[n][i]); sim(); }; seg.append(b); });
-  $$("#oni,#lag,#b50,#aBase,#aUse,#aLoss,#aB50,#aPx").forEach(i => i.addEventListener("input", sim)); sim();
+  Object.keys(PRESETS).forEach(n => { const b = el("button", "", n); b.onclick = () => { ["oni", "lag", "b50"].forEach((id, i) => $("#" + id).value = PRESETS[n][i]); $$("button", seg).forEach(x => x.classList.toggle("on", x === b)); sim(); if (n === "Strong + B50") rain(["\u{1F525}", "\u{1F6E2}️"], 12); }; seg.append(b); });
+  $$("#oni,#lag,#b50,#aBase,#aUse,#aLoss,#aB50,#aPx").forEach(i => i.addEventListener("input", () => { $$("button", seg).forEach(x => x.classList.remove("on")); sim(); })); sim();
 }
+let lastPx = null;
 function sim() {
   if (!A || !A.balance) return;
   const g = id => parseFloat($("#" + id).value);
+  $$("input[type=range]").forEach(r => r.style.setProperty("--p", ((r.value - r.min) / (r.max - r.min) * 100) + "%"));
   $("#oniv").textContent = g("oni").toFixed(1); $("#lagv").textContent = g("lag") + "m"; $("#b50v").textContent = g("b50") + "%";
   const a = { base: g("aBase"), use: g("aUse"), loss: g("aLoss"), b50: g("aB50"), px: g("aPx") }, stock = A.balance.closing_stock / 1e6, px = A.price.latest.value;
   const r = simModel(g("oni"), g("lag"), g("b50"), a, stock, px), base = simModel(0, g("lag"), 0, a, stock, px);
-  $("#simPrice").textContent = fmt(r.price, 0);
+  const big = $("#simPrice"), txt = fmt(r.price, 0);
+  if (big.textContent !== txt) { big.textContent = txt; if (lastPx != null && !reduced) { big.classList.remove("pop"); void big.offsetWidth; big.classList.add("pop"); } } lastPx = txt;
   const row = (l, v) => `<div class="stat"><span>${l}</span><b>${v}</b></div>`;
   $("#sim").innerHTML = row("Next year’s output", r.prod.toFixed(2) + " Mt") + row("vs a normal year", pc((r.prod / base.prod - 1) * 100)) +
     row("Hit lands around", new Date(Date.now() + g("lag") * 30.4 * 864e5).toLocaleDateString("en-GB", { month: "short", year: "numeric" })) +
@@ -462,9 +735,9 @@ const DATASETS = { "bepi:cpo_production": "Crude palm oil production by state", 
   "mpob:cpo_daily": "Daily crude palm oil price", "mpob:headline": "Monthly headline scoreboard" };
 async function initData() {
   const [f, iss] = await Promise.all([get("/v1/freshness"), get("/v1/issues")]);
-  const tb = $("#fresh tbody");
-  f.forEach(x => { const tr = el("tr"); [DATASETS[x.series_key] || x.series_key, x.series_key, `${String(x.first_period).slice(0, 7)} → ${String(x.last_period).slice(0, 7)}`, x.n_series || 1].forEach((t, i) => { const td = el("td", "", t); if (i === 1) td.className = "k"; tr.append(td); });
-    const s = el("td", x.state, x.state === "FRESH" ? "● Fresh" : x.state === "DUE" ? "● Due soon" : "● Stale"); tr.append(s); tb.append(tr); });
+  const tb = $("#fresh tbody"); tb.replaceChildren();
+  f.forEach(x => { const tr = el("tr"); [DATASETS[x.series_key] || x.series_key, x.series_key, `${String(x.first_period).slice(0, 7)} → ${String(x.last_period).slice(0, 7)}`, x.n_series || 1].forEach((t, i) => { const td = el("td", "", t); if (i === 1) td.className = "k hm"; tr.append(td); });
+    const s = el("td", "state " + x.state, x.state === "FRESH" ? "● Fresh" : x.state === "DUE" ? "● Due soon" : "● Stale"); tr.append(s); tb.append(tr); });
   const box = $("#issues"); box.replaceChildren();
   iss.forEach(i => { const d = el("details", "issue"); const s = el("summary", "", `${i.n}. ${i.title}`);
     d.append(s, el("p", "", i.issue)); d.append(el("p", "", "What it means for you: " + i.effect)); const w = el("span", "tag", i.where); w.style.marginLeft = "8px"; s.append(w); box.append(d); });
@@ -472,8 +745,11 @@ async function initData() {
 }
 
 /* ---------------------------------------------------------------- start */
+setTheme(store.get("theme") || "auto");
 setPlain(store.get("plain") === "1");
 showTab(location.hash.slice(1) || "overview", false);
+heroInit().catch(e => console.error("hero", e));
+addEventListener("load", moveInd);
 </script>
 </body>
 </html>
