@@ -4,7 +4,7 @@ Single source of truth = data/lake/silver/obs.parquet (+ dim_series.parquet).
 data/mpob.duckdb is a disposable cache rebuilt from those files.
 """
 from __future__ import annotations
-import os, sys, time
+import os, re, sys, time
 from pathlib import Path
 
 import duckdb
@@ -45,6 +45,14 @@ def http_get(url: str, retries: int = 4, timeout: int = 30) -> requests.Response
             print(f"retry {url} in {wait}s ({e})", file=sys.stderr)
             time.sleep(wait)
     raise RuntimeError(f"GET failed after {retries} tries: {url}") from last
+
+
+def page_hint(html: str) -> str:
+    """Short description of a page that failed to parse, so the run log shows what the site served."""
+    m = re.search(r"<title[^>]*>(.*?)</title>", html or "", re.I | re.S)
+    title = " ".join(m.group(1).split())[:80] if m else "none"
+    text = " ".join(re.sub(r"<[^>]+>", " ", html or "").split())[:120]
+    return f"[{len(html or '')} chars, title: {title}, starts: {text!r}]"
 
 
 def connect(path: Path | str | None = None) -> duckdb.DuckDBPyConnection:
