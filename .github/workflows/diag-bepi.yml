@@ -7,27 +7,20 @@ jobs:
   diag:
     runs-on: ubuntu-latest
     steps:
-      - name: Fetch both BEPI pages as the scrapers do
+      - name: Dump both BEPI pages in full
         run: |
-          pip -q install requests
+          pip -q install requests beautifulsoup4
           python - <<'PY'
-          import requests, re
+          import requests, base64, gzip
+          from bs4 import BeautifulSoup
           urls = {"cpo2026": "https://bepi.mpob.gov.my/admin2/price_local_daily_view_cpo_msia.php?more=Y&jenis=1Y&tahun=2026",
                   "ticker": "https://bepi.mpob.gov.my/ticker/infoticker.php"}
-          uas = {"pipeline": "mpob-my-pipeline/1.0 (research; contact: )",
-                 "requests-default": None,
-                 "browser": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0 Safari/537.36"}
           for name, url in urls.items():
-              for uan, ua in uas.items():
-                  h = {"User-Agent": ua} if ua else {}
-                  try:
-                      r = requests.get(url, headers=h, timeout=30)
-                  except Exception as e:
-                      print(f"### {name} / {uan}: EXC {e}"); continue
-                  t = r.text
-                  print(f"### {name} / {uan}: status={r.status_code} len={len(t)} ctype={r.headers.get('content-type')} server={r.headers.get('server')} final={r.url}")
-                  print("    tbody:", len(re.findall(r'(?i)<tbody', t)), " table:", len(re.findall(r'(?i)<table', t)),
-                        " 'Performance':", 'Performance' in t, " '<script':", len(re.findall(r'(?i)<script', t)))
-                  print("    headers:", dict(r.headers))
-                  print("----- first 2500 chars -----"); print(t[:2500]); print("----- end -----")
+              r = requests.get(url, timeout=30)
+              s = BeautifulSoup(r.text, "html.parser")
+              print(f"### {name}: find(tbody)={s.find('tbody') is not None} tables={len(s.find_all('table'))} trs={len(s.find_all('tr'))}")
+              b = base64.b64encode(gzip.compress(r.content)).decode()
+              print(f"BEGIN-B64 {name}")
+              for i in range(0, len(b), 3000): print(b[i:i+3000])
+              print(f"END-B64 {name}")
           PY
