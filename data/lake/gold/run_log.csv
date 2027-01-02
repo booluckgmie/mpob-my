@@ -863,3 +863,9 @@ run_at,mode,pass,step,inserted,revised,unchanged,ok,note
 2027-01-01T18:24:39+00:00,daily,2,price_daily,0,0,0,True,
 2027-01-01T18:24:39+00:00,daily,2,ticker,0,0,0,False,"period heading not found - layout changed [172069 chars, title: Home - Malaysian Palm Oil Board, starts: ""(function () { var C = 'cdn.mpob.gov.my', O = 'mpob.gov.my'; var A = /(?:https?:)?\\/\\/cdn\\."
 2027-01-01T18:24:39+00:00,daily,2,bepi_p0,0,0,0,True,
+2027-01-02T14:45:42+00:00,daily,1,price_daily,0,0,0,True,
+2027-01-02T14:45:42+00:00,daily,1,ticker,0,0,0,False,"period heading not found - layout changed [172069 chars, title: Home - Malaysian Palm Oil Board, starts: ""(function () { var C = 'cdn.mpob.gov.my', O = 'mpob.gov.my'; var A = /(?:https?:)?\\/\\/cdn\\."
+2027-01-02T14:45:42+00:00,daily,1,bepi_p0,0,0,0,True,
+2027-01-02T14:47:16+00:00,daily,2,price_daily,0,0,0,True,
+2027-01-02T14:47:16+00:00,daily,2,ticker,0,0,0,False,"period heading not found - layout changed [172069 chars, title: Home - Malaysian Palm Oil Board, starts: ""(function () { var C = 'cdn.mpob.gov.my', O = 'mpob.gov.my'; var A = /(?:https?:)?\\/\\/cdn\\."
+2027-01-02T14:47:16+00:00,daily,2,bepi_p0,0,0,0,True,
